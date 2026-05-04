@@ -1,0 +1,77 @@
+🔷 1. DDA Line Algorithm
+✅ Input Values
+x1 = 100
+y1 = 100
+x2 = 300
+y2 = 200
+✔ Why this works
+Gentle slope (<1)
+Clearly visible diagonal line
+
+👉 Alternative (steep line):
+
+x1 = 150
+y1 = 100
+x2 = 200
+y2 = 300
+🔷 2. Bresenham Line Algorithm
+✅ Input Values
+x1 = 100
+y1 = 150
+x2 = 300
+y2 = 200
+
+👉 Safe because:
+
+x2 > x1 (your code assumes this)
+slope < 1 (avoids logic issues)
+⚠️ Avoid
+x2 < x1 (your simple code may break)
+🔷 3. Midpoint Circle
+✅ Input Values
+xc = 300
+yc = 200
+r  = 80
+
+👉 Perfect because:
+
+Centered on screen
+Radius not too big
+Alternative:
+xc = 250
+yc = 200
+r  = 50
+🔷 4. Polygon Filling (Rectangle)
+
+👉 No input needed, but if you modify:
+
+Recommended Coordinates
+Top-left  = (200,150)
+Bottom-right = (400,300)
+
+👉 Already used in your code → safe
+
+🔷 5. Polygon Drawing
+✅ Input Values
+Number of vertices = 4
+
+x0 = 200  y0 = 150
+x1 = 300  y1 = 150
+x2 = 300  y2 = 250
+x3 = 200  y3 = 250
+
+👉 Draws a rectangle
+
+⭐ Triangle (alternative)
+n = 3
+
+(200,200)
+(300,200)
+(250,300)
+🔷 BONUS (Cube / Transformations)
+
+👉 You don’t input values manually — already fixed in code:
+
+Safe coordinates used:
+
+100–220 range

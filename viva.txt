@@ -1,0 +1,273 @@
+Here are the most important viva questions with sharp, exam-ready answers across the whole CG syllabus.
+
+🔴 Unit 1 — Introduction & Display Systems
+Q: What is computer graphics? Computer graphics is the field of creating, manipulating, and displaying visual images using computers. It involves algorithms to generate 2D/3D images on display devices.
+
+Q: What is a pixel? Smallest addressable element on a display screen. It has a position (x,y) and a color/intensity value.
+
+Q: What is a frame buffer? A memory area that stores the color value of every pixel on the screen. The video controller reads this buffer and displays it on screen 60+ times per second.
+
+Q: What is refresh rate? Why minimum 60Hz? Number of times the screen is redrawn per second. Below ~50Hz, human eye perceives flicker due to persistence of vision (~20ms).
+
+Q: Difference between raster scan and vector scan display?
+
+Raster: beam scans left→right, top→bottom covering every pixel. Can fill areas. Used in monitors, TVs.
+Vector: beam jumps directly between line endpoints. Only draws lines. Used in oscilloscopes, old CAD terminals. Lines are smoother but can't fill areas.
+Q: What is scan conversion? The process of converting geometric primitives (lines, circles, polygons) into discrete pixel coordinates that can be displayed on a raster device.
+
+Q: What is aspect ratio? Ratio of width to height of a display device or image (e.g., 16:9, 4:3).
+
+Q: What is resolution? Number of pixels per unit area. Higher resolution = more detail. SVGA = 800×600, Full HD = 1920×1080.
+
+Q: How much memory for 800×600, 24-bit, 25fps, 8 minutes? 800×600×3×25×480 = 17.28 GB (uncompressed)
+
+🔴 Unit 2 — Line & Circle Drawing
+Q: What is the decision parameter in Bresenham's algorithm? An integer value that decides at each step whether to increment y or keep it same.
+
+p₀ = 2dy − dx
+p < 0 → y stays, p = p + 2dy
+p ≥ 0 → y+1, p = p + 2dy − 2dx
+Q: Why is Bresenham's better than DDA? Bresenham uses only integer arithmetic (no multiplication, division, or floating point). Faster, no rounding errors, suitable for hardware implementation.
+
+Q: What is the slope constraint in standard Bresenham's? The basic derivation handles 0 < m < 1 (dx > dy, step along x). For other cases, swap x/y roles or negate increments.
+
+Q: What is 8-fold symmetry in circle drawing? A circle has 8 symmetric octants. If we compute point (x,y) in the 1st octant, the other 7 points are: (-x,y), (x,-y), (-x,-y), (y,x), (-y,x), (y,-x), (-y,-x) So we only compute 1/8th of the circle.
+
+Q: What is the initial decision parameter in midpoint circle algorithm? d = 1 − r
+
+d < 0 → East move: d = d + 2x + 3
+d ≥ 0 → South-East move: d = d + 2x − 2y + 5, y decrements
+Q: When do you stop midpoint circle algorithm? When x > y (past the 45° line, i.e., end of 1st octant).
+
+Q: What is the midpoint ellipse algorithm? Similar to midpoint circle but has two regions:
+
+Region 1: |slope| < 1 → step along x
+Region 2: |slope| > 1 → step along y Switch region when 2·ry²·x ≥ 2·rx²·y
+Q: Why do we use midpoint algorithms instead of direct equation? Direct equation (y = √(r²−x²)) involves square roots → expensive floating point. Midpoint uses only integer additions and comparisons.
+
+🔴 Unit 3 — Transformations
+Q: What are the basic 2D transformations? Translation, Rotation, Scaling, Reflection, Shearing.
+
+Q: Why do we use homogeneous coordinates? To represent all transformations (including translation) as matrix multiplications. A 2D point (x,y) becomes (x,y,1) allowing a unified 3×3 matrix form.
+
+Q: What is a composite transformation? Combining multiple transformations into a single matrix by multiplying their matrices. Order matters — matrix multiplication is not commutative.
+
+Q: How do you rotate about an arbitrary point P(px,py)?
+
+Translate P to origin: T(−px, −py)
+Rotate: R(θ)
+Translate back: T(px, py) Composite: M = T⁻¹ · R · T
+Q: What is the rotation matrix for 90° CCW?
+
+|  0  -1  0 |
+|  1   0  0 |
+|  0   0  1 |
+So (x,y) → (−y, x)
+
+Q: Rotation matrix for 3D about X-axis?
+
+| 1    0      0   |
+| 0   cosθ  -sinθ |
+| 0   sinθ   cosθ |
+Q: How do you reflect about the line Y = c (horizontal line)? y' = 2c − y, x' = x unchanged. Example: reflect (9,3) about Y=7 → (9, 14−3) = (9, 11)
+
+Q: How do you reflect about Y = X? Swap x and y. Matrix:
+
+| 0  1  0 |
+| 1  0  0 |
+| 0  0  1 |
+Q: What is shearing? A transformation that slants an object. X-shear: x' = x + shx·y, y'=y. Parallelogram effect.
+
+🔴 Unit 4 — Clipping
+Q: What is clipping? The process of removing parts of graphics primitives (lines, polygons) that lie outside the defined viewing window/viewport.
+
+Q: What are the 4-bit region codes in Cohen-Sutherland? [Top | Bottom | Right | Left]
+
+Left (x < Xmin): bit 0 = 1
+Right (x > Xmax): bit 1 = 1
+Bottom (y < Ymin): bit 2 = 1
+Top (y > Ymax): bit 3 = 1
+Q: What are the two trivial cases in Cohen-Sutherland?
+
+Trivial accept: both codes = 0000 (both endpoints inside)
+Trivial reject: code1 AND code2 ≠ 0000 (both endpoints on same outside side)
+Q: What is the parametric form used in Liang-Barsky? P(t) = P1 + t(P2−P1), where t ∈ [0,1]. pk and qk defined for each of 4 boundaries. If pk < 0 → entering; pk > 0 → leaving.
+
+Q: Why is Liang-Barsky more efficient than Cohen-Sutherland? Directly computes t_enter and t_leave values in one pass — no repeated intersection testing. Fewer comparisons per line.
+
+Q: What is Sutherland-Hodgman algorithm used for? Polygon clipping. Clips polygon against each boundary one at a time (4 boundaries → 4 passes). Works for convex polygons.
+
+Q: What is the major drawback of Sutherland-Hodgman? Cannot correctly handle concave (non-convex) polygons. May produce incorrect or extra vertices.
+
+Q: What is the difference between line clipping and polygon clipping? Line clipping clips a single line segment — endpoint-based. Polygon clipping clips all edges of a polygon, potentially splitting edges and generating new intersection vertices, outputting a new polygon.
+
+🔴 Unit 5 — Curves
+Q: What is a parametric curve? A curve where x, y, z are expressed as functions of a parameter t: P(t) = [x(t), y(t), z(t)]. Avoids vertical tangent problems, easy to extend to 3D.
+
+Q: How many control points does a cubic Bezier curve have? 4 control points (P0, P1, P2, P3). Degree = n = 3.
+
+Q: Write the cubic Bezier formula. B(u) = (1−u)³P0 + 3u(1−u)²P1 + 3u²(1−u)P2 + u³P3
+
+Q: Does a Bezier curve pass through all control points? No. It passes through only the first (P0) and last (Pn) control points. Intermediate points are "attracted" but not touched.
+
+Q: What is the convex hull property of Bezier? The entire curve lies within the convex hull (smallest convex polygon) formed by its control points.
+
+Q: What is variation diminishing property? No straight line can intersect a Bezier curve more times than it intersects the control polygon. The curve is "smoother" than its control polygon.
+
+Q: What is the difference between Bezier and B-Spline?
+
+Bezier	B-Spline
+Control	Global	Local
+Passes through	P0 and Pn	No control points
+Degree depends on	Number of points	Fixed (independent)
+Add points	Raises degree	Degree unchanged
+Q: What is a Hermite curve? Defined by 2 endpoints + 2 tangent vectors. Gives direct control over the slope at each end. Formula: P(u) = F1·P1 + F2·P4 + F3·R1 + F4·R4 using Hermite basis functions.
+
+Q: What is a fractal? A self-similar geometric shape — zooming in reveals copies of the overall structure. Has non-integer (fractal) dimension. Examples: Mandelbrot set, Koch snowflake, Sierpinski triangle.
+
+🔴 Unit 6 — 3D Objects & Polygon Mesh
+Q: What are the three tables in a polygon table?
+
+Vertex table — 3D coordinates of all vertices
+Edge table — each edge as pair of vertex indices
+Face/Polygon table — each face as list of edges/vertices + surface normal
+Q: What is Euler's formula for a valid solid? V − E + F = 2 (for a genus-0 closed solid, e.g., a cube: 8−12+6=2)
+
+Q: What is wireframe representation? Object stored as only vertices + edges — no surfaces. Fast and simple but ambiguous (can't tell front from back) and can't be shaded.
+
+Q: What is a polygon mesh? A collection of polygons (faces) sharing edges and vertices to represent a 3D surface. Types: triangle mesh, quad mesh, general polygon mesh.
+
+Q: What are blobby objects? Implicit surfaces defined by a density field: f(x,y,z) = Σ Bi·exp(−ai·ri²). Surface = iso-surface where f = threshold. Blobs near each other merge smoothly. Used for water, skin, organic shapes.
+
+Q: What is a quadric surface? Surface defined by a second-degree polynomial in x,y,z. Examples: sphere (x²+y²+z²=r²), ellipsoid, cone, cylinder, paraboloid.
+
+🔴 Unit 7 — Solid Modeling
+Q: What is boundary representation (B-Rep)? Describes a solid by its surfaces — vertices, edges, faces and their topological connections. Good for rendering; Boolean operations are complex.
+
+Q: What is sweep representation? Generates a 3D solid by sweeping a 2D shape along a path.
+
+Translational sweep → prism
+Rotational sweep → solid of revolution (cylinder, sphere)
+Q: What is octree representation? Recursively divides 3D space into 8 equal cubes. Each node is: Full (inside), Empty (outside), or Partial (subdivide further). Used for collision detection and spatial queries.
+
+Q: Spatial partitioning vs B-Rep?
+
+B-Rep	Spatial Partitioning
+Stores	Surface only	Entire volume
+Boolean ops	Complex	Easy
+Point test	Complex	Simple tree lookup
+Rendering	Direct	Needs conversion
+🔴 Unit 8 — Visible Surface Detection
+Q: What is the difference between object space and image space methods?
+
+Object space: compare objects against each other geometrically (continuous precision). Ex: Painter's, BSP.
+Image space: work at pixel level (discrete). Ex: Z-buffer, ray tracing.
+Q: Explain Z-buffer algorithm in one line. For every pixel, keep track of the depth of the nearest polygon seen so far — if a new polygon is closer, update the color and depth.
+
+Q: What are the limitations of Z-buffer? Memory intensive, z-fighting on co-planar surfaces, no transparency support, no anti-aliasing, overdraw wasteful.
+
+Q: What is the Painter's algorithm? Sort all polygons back-to-front by depth, then paint them in that order — farther polygons painted first, nearer on top.
+
+Q: What is the problem with Painter's algorithm?
+
+Cyclic overlap (A behind B, B behind C, C behind A) — unsolvable without splitting
+Interpenetrating polygons must be split
+Q: What is BSP tree used for? Organizes scene geometry into a tree where each node is a splitting plane. Once built, can render scene in correct back-to-front order from any viewpoint without re-sorting.
+
+Q: What is back-face culling? Removing polygons whose surface normal points away from the viewer. If N·V < 0 → back face → discard. Fast but only works for closed solid objects.
+
+Q: What is the scan-line algorithm? Processes one horizontal scan line at a time. Uses Edge Table (all edges) and Active Edge Table (edges crossing current scan line) to fill spans efficiently.
+
+🔴 Unit 9 — Illumination & Shading
+Q: What are the three components of the Phong illumination model?
+
+Ambient — uniform background: I = ka·Ia
+Diffuse — Lambertian: I = kd·IL·(N·L)
+Specular — shiny highlight: I = ks·IL·(R·V)ⁿ
+Full: I = ka·Ia + fatt·IL·[kd(N·L) + ks(R·V)ⁿ]
+
+Q: What is intensity attenuation? Light weakens with distance. fatt = 1/(c1 + c2·d + c3·d²) where d = distance. Multiplies the IL term.
+
+Q: Difference between Gouraud and Phong shading?
+
+Gouraud: interpolates color across polygon. Fast. Misses highlights inside polygon.
+Phong: interpolates normal vectors, computes illumination per pixel. Slower but accurate highlights.
+Q: What is constant/flat shading? One color per entire polygon (computed at center). Fastest but looks very faceted.
+
+Q: What is the reflection vector formula? R = 2(N·L)N − L where N is unit normal, L is unit light direction.
+
+Q: What does shininess exponent n control? Higher n → smaller, sharper, more focused specular highlight (looks more metallic/glossy). Lower n → wider, softer highlight.
+
+Q: Diffuse vs specular reflection?
+
+Diffuse: scattered equally in all directions, independent of viewer position. Matte surfaces.
+Specular: concentrated around reflection direction, changes with viewer position. Shiny surfaces.
+🔴 Unit 10 — Projections & 3D Viewing
+Q: What is orthographic projection? Parallel projection where projectors are perpendicular to the projection plane. Drops one coordinate. Preserves shape and size. Used in engineering drawings.
+
+Q: What is perspective projection? Projectors converge at the center of projection (eye). Farther objects appear smaller. Formula: x' = x·d/z, y' = y·d/z.
+
+Q: What are vanishing points? Points where parallel lines appear to converge in perspective projection. One-point, two-point, three-point perspective.
+
+Q: What is the 3D viewing pipeline? World Coords → View Transform → Projection → Clip → Perspective divide → Viewport Transform → Screen Pixels
+
+Q: What is a view volume / frustum? The 3D region visible to the camera — bounded by 6 planes: left, right, top, bottom, near (hither), far (yon). Only geometry inside is rendered.
+
+🔴 Unit 11 — Virtual Reality
+Q: What are the three key properties of VR? Immersion (sense of being inside), Interactivity (real-time response), Presence (psychological feeling of "being there").
+
+Q: Difference between VR and AR?
+
+VR: completely replaces real world with virtual environment. HMD blocks real world.
+AR: overlays virtual objects onto the real world. Transparent glasses or phone camera.
+Q: Name input and output devices in VR.
+
+Input: head tracker, data glove, motion capture suit, joystick, eye tracker
+Output: HMD (head-mounted display), haptic gloves, 3D speakers, force feedback
+Q: What is telepresence? A form of VR where you control a remote robot/camera and see/feel what it sees — as if you are physically at the remote location. Used in surgery, hazardous environments.
+
+Q: What is the difference between immersive and non-immersive VR?
+
+Immersive: HMD worn on head, completely blocks real world, full 360° experience.
+Non-immersive: 3D graphics displayed on a standard monitor, user not physically enclosed.
+🔴 OpenGL Viva
+Q: What does glBegin() and glEnd() do? They mark the start and end of a group of vertices that define a primitive. The mode (GL_POINTS, GL_LINES, GL_POLYGON, etc.) is passed to glBegin().
+
+Q: What is the difference between GL_LINES and GL_LINE_STRIP?
+
+GL_LINES: every pair of vertices = one separate line
+GL_LINE_STRIP: connected sequence — each vertex connects to the previous
+Q: What does glFlush() do? Forces all pending OpenGL commands to execute immediately. Ensures rendering is complete.
+
+Q: What is glOrtho() used for? Sets up an orthographic (parallel) projection matrix defining the viewing volume.
+
+Q: What does gluPerspective() do? Sets up a perspective projection with field of view angle, aspect ratio, near and far clip planes.
+
+Q: What is the difference between glColor3f and glColor3ub?
+
+glColor3f: RGB values as floats 0.0 to 1.0
+glColor3ub: RGB values as unsigned bytes 0 to 255
+Q: What is GL_SMOOTH vs GL_FLAT shading model?
+
+GL_SMOOTH: Gouraud shading — interpolates colors across polygon
+GL_FLAT: constant shading — entire polygon gets color of last vertex
+⚡ Quick-fire answers to remember
+Question	Answer
+DDA uses?	Floating point
+Bresenham uses?	Integer only
+Bezier passes through?	Only P0 and Pn
+BSP used in which games?	Quake, Doom
+Z-buffer stores?	Depth per pixel
+Euler's formula?	V−E+F=2
+Phong initial p?	2dy−dx
+Circle initial d?	1−r
+Clipping trivial accept?	Both codes = 0000
+Clipping trivial reject?	code1 AND code2 ≠ 0
+Gouraud interpolates?	Color
+Phong interpolates?	Normal vectors
+Convex hull property of?	Bezier curve
+8-fold symmetry used in?	Circle drawing
+Painter's algorithm problem?	Cyclic overlap
+VR 3 properties?	Immersion, Interactivity, Presence
+fatt formula?	1/(c1+c2d+c3d²)
+SVGA resolution?	800×600
